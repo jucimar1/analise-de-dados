@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Açougue - Cores Personalizadas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Oswald:wght@700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #0d1117;
+    color: white;
+    min-height: 100vh;
+}
+.preco-valor {
+    font-family: 'Oswald', sans-serif;
+    font-weight: bold;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.05); }
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+@keyframes recording {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+.animate-fade-out { animation: fadeOut 0.6s ease-in forwards; }
+.animate-slide-up { animation: slideUp 0.5s ease-out forwards; }
+.animate-pulse-slow { animation: pulse 3s ease-in-out infinite; }
+.animate-recording { animation: recording 1s ease-in-out infinite; }
+#monitor {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: transparent;
+    overflow: hidden;
+}
+#monitor::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d1b1f 100%);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.9;
+    z-index: 0;
+    pointer-events: none;
+}
+#monitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: rgba(0,0,0,0.7);
+    z-index: 10;
+    position: relative;
+    transition: all 0.3s ease;
+}
+#monitor-logo-container {
+    display: flex;
+    justify-content: flex-end;
+    z-index: 11;
+}
+#monitor-logo {
+    width: 180px;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    max-height: 100px;
+    object-fit: contain;
+}
+#monitor-titulo {
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: #ff4500;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-align: left;
+    flex: 1;
+    margin: 0 20px 0 0;
+    transition: color 0.3s ease;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+#monitor-data {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: white;
+    margin-top: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+#mon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    padding: 40px;
+    justify-content: center;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 5;
+}
+.card {
+    background: #000;
+    border-radius: 12px;
+    padding: 0;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    border: 3px solid #e0e0e0;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+    animation: slideUp 0.5s ease-out forwards;
+    opacity: 0;
+}
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+.card:nth-child(5) { animation-delay: 0.5s; }
+.card:nth-child(6) { animation-delay: 0.6s; }
+.card-faixa {
+    width: 100%;
+    background: #d32f2f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 15px 10px;
+    min-height: 80px;
+}
+.card-nome {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: white;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    width: 100%;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    word-wrap: break-word;
+    word-break: break-word;
+}
+.card-preco-container {
+    padding: 20px 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.3);
+}
+.card .preco {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.card .preco .preco-label {
+    font-size: 2rem;
+    vertical-align: middle;
+}
+.card .preco .preco-valor {
+    font-size: 3.5rem;
+    font-weight: 900;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: inline;
+}
+.card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(to right, #d32f2f, #f50057);
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    border-color: #d32f2f;
+}
+#monitor-video {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 10000;
+    display: none;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+#monitor-video.show {
+    opacity: 1;
+}
+#admin-panel {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+button {
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    font-family: 'Inter', sans-serif;
+}
+button:hover { transform: scale(1.05); }
+button:active { transform: scale(0.98); }
+.btn-large { padding: 16px 24px; font-size: 1.1rem; }
+.btn-orange { background: #f97316; color: white; }
+.btn-blue { background: #3b82f6; color: white; }
+.btn-gray { background: #444; color: white; }
+.btn-green { background: #10b981; color: white; }
+.btn-red { background: #ef4444; color: white; }
+.btn-yellow { background: #f59e0b; color: black; }
+.btn-purple { background: #8b5cf6; color: white; }
+.btn-cyan { background: #06b6d4; color: white; }
+input[type="text"] {
+    font-size: 1.2rem;
+    padding: 14px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 2px solid #334155;
+    color: white;
+    font-family: 'Inter', sans-serif;
+}
+input[type="color"] {
+    width: 60px; height: 40px;
+    border: none; border-radius: 8px;
+    cursor: pointer; background: none; padding: 0;
+}
+input[type="file"] { display: none; }
+input[type="number"] {
+    font-size: 1rem;
+    padding: 10px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 2px solid #334155;
+    color: white;
+    font-family: 'Inter', sans-serif;
+}
+select {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem; padding: 10px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 2px solid #334155;
+    color: white; cursor: pointer;
+}
+#lista-itens div {
+    padding: 14px; font-size: 1.1rem;
+    border-radius: 8px; margin-bottom: 10px;
+    background: #1e293b;
+}
+.color-control-group {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 2px solid #334155;
+}
+.color-control-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #334155;
+}
+.color-control-row:last-child { border-bottom: none; }
+.color-label {
+    font-weight: 600; color: #94a3b8;
+    min-width: 150px;
+}
+.color-input-wrapper {
+    display: flex; align-items: center; gap: 12px;
+}
+.color-hex-input {
+    width: 100px; font-family: monospace;
+    text-transform: uppercase;
+}
+.color-preview {
+    width: 40px; height: 40px;
+    border-radius: 8px; border: 2px solid #475569;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.preset-buttons {
+    display: flex; gap: 8px;
+    flex-wrap: wrap; margin-top: 10px;
+}
+.preset-btn {
+    width: 40px; height: 40px;
+    border-radius: 8px; border: 3px solid transparent;
+    cursor: pointer; transition: all 0.2s;
+}
+.preset-btn:hover {
+    transform: scale(1.1); border-color: white;
+}
+.preset-label {
+    font-size: 0.75rem; color: #64748b;
+    margin-top: 4px; text-align: center;
+}
+.section-title {
+    font-size: 1.3rem; font-weight: 700;
+    margin-bottom: 15px; color: #f97316;
+    display: flex; align-items: center; gap: 10px;
+}
+.section-title::before { content: "▸"; color: #f97316; }
+.live-preview-container {
+    background: #0a0a0a;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 4px solid #333;
+    margin-top: 20px;
+    position: relative;
+}
+.live-preview-header {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 15px 25px;
+    background: rgba(0,0,0,0.8);
+    transition: all 0.3s ease;
+    position: relative; z-index: 2;
+}
+.live-preview-logo {
+    width: 120px; height: auto;
+    max-height: 70px; object-fit: contain;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    padding: 8px;
+}
+.live-preview-titulo {
+    font-size: 2.5rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 2px;
+    text-align: left; flex: 1; margin: 0 15px 0 0;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    transition: color 0.3s ease;
+}
+.live-preview-data {
+    font-size: 1.5rem; font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+.live-preview-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; padding: 25px;
+    min-height: 300px; position: relative; z-index: 2;
+}
+.live-preview-card {
+    background: rgba(0, 0, 0, 0.85);
+    border-radius: 12px; text-align: center;
+    transition: all 0.3s ease; backdrop-filter: blur(10px);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    min-height: 280px;
+    border: 3px solid #e0e0e0;
+}
+.live-preview-card-faixa {
+    width: 100%;
+    background: #ff4500;
+    transition: background-color 0.3s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 10px;
+    min-height: 80px;
+}
+.live-preview-card-nome {
+    font-size: 1.2rem; font-weight: 900;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    color: white;
+    white-space: normal;
+    overflow: visible;
+    width: 100%;
+    letter-spacing: 1px;
+    line-height: 1.3;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+.live-preview-preco-container {
+    padding: 20px 10px; flex: 1;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    background: rgba(0,0,0,0.3);
+}
+.live-preview-card .preco {
+    font-size: 2.5rem; font-weight: 900;
+    transition: color 0.3s ease;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.live-preview-card .preco .preco-label {
+    font-size: 1.5rem;
+}
+.live-preview-card .preco .preco-valor {
+    font-size: 2.5rem;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.live-preview-bg {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d1b1f 100%);
+    background-size: cover; background-position: center;
+    opacity: 0.9; z-index: 0; pointer-events: none;
+}
+.live-preview-content { position: relative; z-index: 1; }
+.preview-label {
+    position: absolute; top: 10px; left: 10px;
+    background: #10b981; color: white;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: bold; z-index: 10;
+}
+.video-preview-container {
+    display: grid;
+    gap: 15px;
+    margin-top: 15px;
+}
+.video-preview-container.grid-1 { grid-template-columns: 1fr; }
+.video-preview-container.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.video-preview-container.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.video-preview-container.grid-4 { grid-template-columns: repeat(2, 1fr); }
+.video-preview-item {
+    position: relative;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #334155;
+}
+.video-preview-item video {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+.video-preview-item .video-label {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(139, 92, 246, 0.9);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+.video-preview-item .video-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: bold;
+    z-index: 10;
+}
+.video-preview-item .video-remove:hover {
+    background: rgba(239, 68, 68, 1);
+}
+.video-preview-item .video-status {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+.video-preview-item .video-status.error {
+    background: rgba(239, 68, 68, 0.9);
+}
+.video-preview-item .video-path {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #94a3b8;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (min-width: 1024px) {
+    .card { min-width: 250px; }
+    #monitor-titulo { font-size: 5.5rem; }
+    #monitor-data { font-size: 3rem; }
+    .card-nome { font-size: 1.8rem; }
+    .card .preco { font-size: 6rem; }
+    .card .preco .preco-label { font-size: 3rem; }
+    .card .preco .preco-valor { font-size: 6rem; }
+    .live-preview-card { min-width: 200px; }
+    .live-preview-card-nome { font-size: 1.5rem; }
+    .live-preview-card .preco { font-size: 3.5rem; }
+    .live-preview-card .preco .preco-label { font-size: 2rem; }
+    .live-preview-card .preco .preco-valor { font-size: 3.5rem; }
+}
+@media (min-width: 1400px) {
+    #mon-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.transition-colors { transition: all 0.3s ease; }
+.notification {
+    position: fixed; top: 20px; right: 20px;
+    background: #10b981; color: white;
+    padding: 16px 24px; border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 100000;
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    font-weight: 600;
+}
+.notification.show { transform: translateX(0); }
+/* === INDICADOR DE GRAVAÇÃO === */
+#recording-indicator {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ef4444;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 30px;
+    font-weight: bold;
+    z-index: 100001;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.5);
+}
+#recording-indicator.show {
+    display: flex;
+}
+.recording-dot {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+}
+.recording-dot.animate {
+    animation: recording 1s ease-in-out infinite;
+}
+#recording-timer {
+    font-family: monospace;
+    font-size: 1.1rem;
+}
+/* === CANVAS OCULTO PARA GRAVAÇÃO === */
+#recording-canvas {
+    display: none;
+}
+/* === INFO DE PASTAS === */
+.folder-info {
+    background: #1e3a5f;
+    border: 2px solid #3b82f6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+.folder-info h4 {
+    color: #60a5fa;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+.folder-info code {
+    background: #0d1117;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: #fbbf24;
+}
+</style>
+</head>
+<body>
+<!-- Indicador de Gravação -->
+<div id="recording-indicator">
+    <div class="recording-dot animate"></div>
+    <span>GRAVANDO</span>
+    <span id="recording-timer">00:00</span>
+    <button type="button" onclick="pararGravacao()" class="bg-white text-red-600 px-3 py-1 rounded text-sm font-bold">⏹ PARAR</button>
+</div>
+<!-- Canvas Oculto para Gravação -->
+<canvas id="recording-canvas"></canvas>
+<video id="monitor-video" muted></video>
+<div id="admin-panel">
+    <header class="flex justify-between items-center border-b border-gray-700 pb-4 mb-6">
+        <h1 class="text-3xl font-black text-orange-500 italic uppercase">🎨 Gestão de Cores - Açougue</h1>
+        <div class="flex gap-3">
+            <button type="button" onclick="baixarDados()" class="btn-gray btn-large">📥 ATUALIZAR LISTA</button>
+            <button type="button" onclick="iniciarMonitor(false)" class="btn-blue btn-large">📺 INICIAR TV</button>
+            <button type="button" onclick="iniciarMonitor(true)" class="btn-cyan btn-large">🎥 GRAVAR VÍDEO</button>
+        </div>
+    </header>
+    
+    <!-- INFO DE PASTAS -->
+    <div class="folder-info">
+        <h4>📁 Estrutura de Pastas Recomendada</h4>
+        <p>Crie estas pastas no mesmo diretório deste arquivo:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 text-gray-300">
+            <div><code>assets/videos/</code> - Coloque seus vídeos aqui</div>
+            <div><code>assets/imagens/</code> - Coloque suas imagens aqui</div>
+            <div><code>assets/backups/</code> - Backups das configurações</div>
+            <div><code>uploads/</code> - Arquivos temporários</div>
+        </div>
+        <p class="mt-2 text-yellow-400">⚠️ Use caminhos relativos como: <code>assets/videos/churras.mp4</code></p>
+    </div>
+    
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-1 bg-gray-900 p-6 rounded-xl border border-gray-800">
+            <h3 class="section-title">Cortes de Carne</h3>
+            <div class="flex justify-between items-center mb-4">
+                <select id="filtroTipo" onchange="baixarDados()">
+                    <option value="bovino">Bovino</option>
+                    <option value="suino">Suíno</option>
+                </select>
+            </div>
+            <div class="space-y-4">
+                <input id="prodNome" type="text" placeholder="Nome da Carne">
+                <input id="prodPreco" type="text" placeholder="Preço (0,00)">
+                <button type="button" id="btn-salvar" onclick="adicionarOferta()" class="w-full bg-orange-600 p-4 rounded font-black uppercase text-lg hover:bg-orange-700">Salvar Localmente</button>
+            </div>
+            <div id="lista-itens" class="mt-6 space-y-3"></div>
+        </div>
+        <div class="xl:col-span-2 bg-gray-900 p-6 rounded-xl border border-gray-800">
+            <h3 class="section-title">🎨 Personalização de Cores</h3>
+            <div class="color-control-group">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="font-bold text-lg">🎯 Cores do Logo</span>
+                    <button type="button" onclick="salvarPresetPersonalizado()" class="btn-green text-sm px-4 py-2">💾 Salvar Preset</button>
+                </div>
+                <div class="preset-buttons">
+                    <div><button type="button" class="preset-btn" style="background: #1E3A8A" onclick="aplicarPresetLogo('azul')"></button><div class="preset-label">Azul</div></div>
+                    <div><button type="button" class="preset-btn" style="background: #DC2626" onclick="aplicarPresetLogo('vermelho')"></button><div class="preset-label">Vermelho</div></div>
+                    <div><button type="button" class="preset-btn" style="background: #FBBF24" onclick="aplicarPresetLogo('amarelo')"></button><div class="preset-label">Amarelo</div></div>
+                    <div><button type="button" class="preset-btn" style="background: #000000; border: 2px solid #fff" onclick="aplicarPresetLogo('preto')"></button><div class="preset-label">Preto</div></div>
+                    <div><button type="button" class="preset-btn" style="background: #FFFFFF; border: 2px solid #333" onclick="aplicarPresetLogo('branco')"></button><div class="preset-label">Branco</div></div>
+                </div>
+            </div>
+            <div class="color-control-group">
+                <div class="section-title" style="margin-bottom: 15px; font-size: 1.1rem;">🔧 Cores do Título e Preço</div>
+                <div class="color-control-row">
+                    <span class="color-label">🏷️ Cor do Título</span>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="color-titulo" value="#ff4500" onchange="atualizarCor('titulo', this.value)">
+                        <input type="text" class="color-hex-input" id="hex-titulo" value="#ff4500" onchange="atualizarCor('titulo', this.value)" maxlength="7">
+                        <div class="color-preview" id="preview-titulo" style="background: #ff4500"></div>
+                    </div>
+                </div>
+                <div class="color-control-row">
+                    <span class="color-label">💰 Cor do Preço</span>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="color-preco" value="#ff4500" onchange="atualizarCor('preco', this.value)">
+                        <input type="text" class="color-hex-input" id="hex-preco" value="#ff4500" onchange="atualizarCor('preco', this.value)" maxlength="7">
+                        <div class="color-preview" id="preview-preco" style="background: #ff4500"></div>
+                    </div>
+                </div>
+                <div class="color-control-row">
+                    <span class="color-label">🔲 Cor da Borda</span>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="color-borda" value="#ff4500" onchange="atualizarCor('borda', this.value)">
+                        <input type="text" class="color-hex-input" id="hex-borda" value="#ff4500" onchange="atualizarCor('borda', this.value)" maxlength="7">
+                        <div class="color-preview" id="preview-borda" style="background: #ff4500"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="color-control-group">
+                <div class="section-title" style="margin-bottom: 15px; font-size: 1.1rem;">🎴 Cores dos Cards</div>
+                <div class="color-control-row">
+                    <span class="color-label">📝 Cor do Nome</span>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="color-nome-corte" value="#ffffff" onchange="atualizarCor('nomeCorte', this.value)">
+                        <input type="text" class="color-hex-input" id="hex-nome-corte" value="#ffffff" onchange="atualizarCor('nomeCorte', this.value)" maxlength="7">
+                        <div class="color-preview" id="preview-nome-corte" style="background: #ffffff"></div>
+                    </div>
+                </div>
+                <div class="color-control-row">
+                    <span class="color-label">🎨 Cor da Faixa</span>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="color-faixa" value="#ff4500" onchange="atualizarCor('faixa', this.value)">
+                        <input type="text" class="color-hex-input" id="hex-faixa" value="#ff4500" onchange="atualizarCor('faixa', this.value)" maxlength="7">
+                        <div class="color-preview" id="preview-faixa" style="background: #ff4500"></div>
+                    </div>
+                </div>
+                <div class="color-control-row">
+                    <span class="color-label">🟦 Cor do Fundo</span>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="color-fundo-card" value="#1a1a1a" onchange="atualizarCor('fundoCard', this.value)">
+                        <input type="text" class="color-hex-input" id="hex-fundo-card" value="#1a1a1a" onchange="atualizarCor('fundoCard', this.value)" maxlength="7">
+                        <div class="color-preview" id="preview-fundo-card" style="background: #1a1a1a"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="aplicarCoresNoMonitor()" class="btn-blue flex-1">🔄 Aplicar no Monitor</button>
+                <button type="button" onclick="exportarConfiguracoes()" class="btn-green">📤 Exportar</button>
+                <button type="button" onclick="document.getElementById('import-file').click()" class="btn-yellow">📥 Importar</button>
+                <input type="file" id="import-file" accept=".json" onchange="importarConfiguracoes(this)">
+                <button type="button" onclick="resetarCoresPadrao()" class="btn-red">↺ Resetar</button>
+            </div>
+            <div class="color-control-group" style="margin-top: 20px;">
+                <div class="section-title">👁️ Preview em Tempo Real</div>
+                <div class="live-preview-container">
+                    <span class="preview-label">AO VIVO</span>
+                    <div class="live-preview-bg" id="live-preview-bg"></div>
+                    <div class="live-preview-content">
+                        <div class="live-preview-header" id="live-preview-header">
+                            <div style="flex: 1;">
+                                <div class="live-preview-titulo" id="live-preview-titulo">OFERTAS BOVINO</div>
+                                <div class="live-preview-data" id="live-preview-data">13/02/2026</div>
+                            </div>
+                            <div id="live-preview-logo-container">
+                                <img id="live-preview-logo" src="assets/logo.png" class="live-preview-logo" alt="Logo" onerror="this.style.display='none'">
+                            </div>
+                        </div>
+                        <div class="live-preview-grid" id="live-preview-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="xl:col-span-3 bg-gray-900 p-6 rounded-xl border border-gray-800">
+            <h3 class="section-title">📺 Mídias do Monitor</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Vídeos Promocionais</label>
+                    <div class="flex gap-3 mb-3">
+                        <input id="videoInput" type="text" value="assets/videos/churras.mp4" class="flex-grow" placeholder="URL do vídeo">
+                        <button type="button" onclick="adicionarVideo()" class="btn-purple">➕ Adicionar</button>
+                        <button type="button" onclick="abrirSelecaoArquivo()" class="btn-gray">📁 Procurar</button>
+                    </div>
+                    <div id="video-preview-container" class="video-preview-container grid-1"></div>
+                    <button type="button" onclick="limparTodosVideos()" class="btn-red w-full mt-3">🗑️ REMOVER TODOS OS VÍDEOS</button>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Imagem de Fundo</label>
+                    <div class="flex gap-3">
+                        <input id="fundoInput" type="text" value="" class="flex-grow">
+                        <button type="button" onclick="abrirSelecaoFundo()" class="btn-gray">PROCURAR</button>
+                    </div>
+                    <div class="w-full h-40 bg-gray-800 rounded-lg mt-3 flex items-center justify-center border-2 border-dashed border-gray-600 overflow-hidden" id="preview-fundo-container">
+                        <img id="preview-fundo-img" src="" alt="Fundo" class="w-full h-full object-cover" style="display: none;">
+                        <span id="preview-fundo-text" class="text-gray-400 text-sm text-center px-4">Nenhum fundo selecionado</span>
+                    </div>
+                    <button type="button" onclick="testarFundoNoPreview()" class="btn-green w-full mt-2">🔄 Atualizar</button>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Logo</label>
+                    <div class="flex gap-3">
+                        <input id="logoInput" type="text" value="" class="flex-grow">
+                        <button type="button" onclick="abrirSelecaoLogo()" class="btn-gray">PROCURAR</button>
+                    </div>
+                    <div class="w-full h-40 bg-white rounded-lg mt-3 flex items-center justify-center border-2 border-dashed border-gray-300 overflow-hidden" id="preview-logo-container">
+                        <img id="preview-logo-img" src="" alt="Logo" class="max-h-32" style="display: none;">
+                        <span id="preview-logo-text" class="text-gray-400 text-sm">Nenhum logo</span>
+                    </div>
+                    <button type="button" onclick="testarLogoNoPreview()" class="btn-green w-full mt-2">🔄 Atualizar</button>
+                </div>
+            </div>
+            <!-- Configurações de Gravação -->
+            <div class="xl:col-span-3 bg-gray-900 p-6 rounded-xl border border-gray-800 mt-6">
+                <h3 class="section-title">🎥 Configurações de Gravação de Vídeo</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">⏱ Duração por Card (segundos)</label>
+                        <input type="number" id="gravacaoDuracao" value="15" min="5" max="60" class="w-full">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">🎬 Qualidade do Vídeo</label>
+                        <select id="gravacaoQualidade" class="w-full">
+                            <option value="video/webm;codecs=vp9">WebM (VP9) - Melhor</option>
+                            <option value="video/webm;codecs=vp8">WebM (VP8) - Compatível</option>
+                            <option value="video/mp4">MP4 (se suportado)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">📐 Resolução</label>
+                        <select id="gravacaoResolucao" class="w-full">
+                            <option value="1920x1080">Full HD (1920x1080)</option>
+                            <option value="1280x720">HD (1280x720)</option>
+                            <option value="3840x2160">4K (3840x2160)</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-sm mt-3">💡 <strong>Dica:</strong> Para criar um vídeo completo, grave por pelo menos 3 ciclos completos de ofertas (cards → vídeo → cards → vídeo).</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="monitor">
+    <div id="monitor-header">
+        <div style="flex: 1;">
+            <h2 id="monitor-titulo">OFERTAS <span id="mon-titulo-tipo">BOVINO</span></h2>
+            <p id="monitor-data">13/02/2026</p>
+        </div>
+        <div id="monitor-logo-container">
+            <img id="monitor-logo" src="" alt="Logo" onerror="this.style.display='none'">
+        </div>
+    </div>
+    <div id="mon-grid"></div>
+</div>
+<script>
+// === VARIÁVEIS GLOBAIS ===
+var ofertasAtuais = [];
+var videosPromocionais = [];
+var TEMPO_EXIBICAO_CARDS = 15000;
+var indiceCardsAtual = 0;
+var indiceVideoAtual = 0;
+var CARDS_POR_TELA = 6;
+var ciclosCompletos = 0;
+var CORES_PADRAO = {
+    titulo: '#ff4500', preco: '#ff4500', borda: '#ff4500',
+    nomeCorte: '#ffffff', faixa: '#ff4500', fundoCard: '#1a1a1a'
+};
+var PRESETS_LOGO = {
+    azul: { titulo: '#1E3A8A', preco: '#3B82F6', borda: '#1E3A8A', nomeCorte: '#ffffff', faixa: '#3B82F6', fundoCard: '#0a1628' },
+    vermelho: { titulo: '#DC2626', preco: '#EF4444', borda: '#DC2626', nomeCorte: '#ffffff', faixa: '#EF4444', fundoCard: '#1a0a0a' },
+    amarelo: { titulo: '#FBBF24', preco: '#FCD34D', borda: '#FBBF24', nomeCorte: '#000000', faixa: '#FCD34D', fundoCard: '#1a1400' },
+    preto: { titulo: '#FFFFFF', preco: '#FFFFFF', borda: '#FFFFFF', nomeCorte: '#ffffff', faixa: '#D1D5DB', fundoCard: '#000000' },
+    branco: { titulo: '#000000', preco: '#000000', borda: '#000000', nomeCorte: '#000000', faixa: '#374151', fundoCard: '#ffffff' }
+};
+// === VARIÁVEIS DE GRAVAÇÃO ===
+var estaGravando = false;
+var mediaRecorder = null;
+var chunksGrabados = [];
+var canvas = null;
+var ctx = null;
+var stream = null;
+var intervaloGravacao = null;
+var tempoGravacao = 0;
+var intervaloTimer = null;
+
+function camelCaseToHyphen(str) {
+    return str.replace(/([A-Z])/g, '-$1').toLowerCase();
+}
+
+window.addEventListener('load', function() {
+    carregarLocalmente();
+    carregarVideosLocalmente();
+    baixarDados();
+    carregarCoresSalvas();
+    carregarMidiasSalvas();
+    document.getElementById('admin-panel').style.display = 'block';
+    document.getElementById('monitor').style.display = 'none';
+    atualizarPreviewLive();
+    renderizarVideoPreview();
+    configurarEventosVideoPreview();
+});
+
+function salvarLocalmente() { localStorage.setItem('ofertasAtuais', JSON.stringify(ofertasAtuais)); }
+function carregarLocalmente() {
+    var dados = localStorage.getItem('ofertasAtuais');
+    if (dados) { try { ofertasAtuais = JSON.parse(dados); } catch(e) { ofertasAtuais = []; } }
+}
+
+function salvarVideosLocalmente() {
+    var videosPermanentes = videosPromocionais.filter(function(v) {
+        return !v.url.startsWith('blob:');
+    });
+    localStorage.setItem('videosPromocionais', JSON.stringify(videosPermanentes));
+}
+
+function carregarVideosLocalmente() {
+    var dados = localStorage.getItem('videosPromocionais');
+    if (dados) { 
+        try { 
+            var videos = JSON.parse(dados);
+            videosPromocionais = videos.map(function(v) {
+                if (typeof v === 'string') {
+                    return {
+                        url: v,
+                        nome: v.split('/').pop() || 'Vídeo',
+                        temporario: false
+                    };
+                }
+                return {
+                    url: v.url,
+                    nome: v.nome || v.url.split('/').pop() || 'Vídeo',
+                    temporario: v.temporario || false
+                };
+            });
+        } catch(e) { 
+            videosPromocionais = []; 
+        } 
+    }
+}
+
+function salvarCoresLocalmente() {
+    localStorage.setItem('coresPainel', JSON.stringify({
+        titulo: document.getElementById('hex-titulo').value,
+        preco: document.getElementById('hex-preco').value,
+        borda: document.getElementById('hex-borda').value,
+        nomeCorte: document.getElementById('hex-nome-corte').value,
+        faixa: document.getElementById('hex-faixa').value,
+        fundoCard: document.getElementById('hex-fundo-card').value
+    }));
+}
+
+function carregarCoresSalvas() {
+    var cores = localStorage.getItem('coresPainel');
+    if (cores) { try {
+        var c = JSON.parse(cores);
+        Object.keys(c).forEach(function(k) { atualizarCor(k, c[k], false); });
+    } catch(e) {} }
+}
+
+function salvarMidiasLocalmente() {
+    localStorage.setItem('fundoPath', document.getElementById('fundoInput').value);
+    localStorage.setItem('logoPath', document.getElementById('logoInput').value);
+}
+
+function carregarMidiasSalvas() {
+    var f = localStorage.getItem('fundoPath'), l = localStorage.getItem('logoPath');
+    if (f) { document.getElementById('fundoInput').value = f; atualizarPreviewFundo(f); }
+    if (l) { document.getElementById('logoInput').value = l; atualizarPreviewLogo(l); }
+}
+
+function atualizarCor(tipo, valor, salvar) {
+    if (salvar === undefined) salvar = true;
+    var tipoId = camelCaseToHyphen(tipo);
+    var hex = document.getElementById('hex-' + tipoId),
+        col = document.getElementById('color-' + tipoId),
+        prev = document.getElementById('preview-' + tipoId);
+    if (hex && col && prev) {
+        if (!valor.startsWith('#')) valor = '#' + valor;
+        hex.value = valor.toUpperCase();
+        col.value = valor.toLowerCase();
+        prev.style.background = valor;
+    }
+    atualizarPreviewLive();
+    if (document.getElementById('monitor').style.display === 'block') aplicarCoresNoMonitor();
+    if (salvar) salvarCoresLocalmente();
+}
+
+function aplicarPresetLogo(nome) {
+    var p = PRESETS_LOGO[nome]; if (!p) return;
+    Object.keys(p).forEach(function(k) { atualizarCor(k, p[k], false); });
+    mostrarNotificacao('Preset aplicado!');
+}
+
+function salvarPresetPersonalizado() {
+    var n = prompt("Nome do preset:"); if (!n) return;
+    var presets = JSON.parse(localStorage.getItem('presetsPersonalizados') || '{}');
+    presets[n] = {
+        titulo: document.getElementById('hex-titulo').value,
+        preco: document.getElementById('hex-preco').value,
+        borda: document.getElementById('hex-borda').value,
+        nomeCorte: document.getElementById('hex-nome-corte').value,
+        faixa: document.getElementById('hex-faixa').value,
+        fundoCard: document.getElementById('hex-fundo-card').value
+    };
+    localStorage.setItem('presetsPersonalizados', JSON.stringify(presets));
+    mostrarNotificacao('Preset salvo!');
+}
+
+function aplicarCoresNoMonitor() {
+    var t = document.getElementById('hex-titulo').value,
+        p = document.getElementById('hex-preco').value,
+        b = document.getElementById('hex-borda').value,
+        nc = document.getElementById('hex-nome-corte').value,
+        f = document.getElementById('hex-faixa').value,
+        fc = document.getElementById('hex-fundo-card').value;
+    var mt = document.getElementById('monitor-titulo');
+    if (mt) mt.style.color = t;
+    document.querySelectorAll('.card').forEach(function(card) {
+        card.style.borderColor = b;
+        card.style.backgroundColor = fc + 'E6';
+        var fx = card.querySelector('.card-faixa'); if (fx) fx.style.backgroundColor = f;
+        var n = card.querySelector('.card-nome'); if (n) n.style.color = nc;
+        var pr = card.querySelector('.preco'); if (pr) pr.style.color = p;
+    });
+}
+
+function atualizarPreviewLive() {
+    var t = document.getElementById('hex-titulo').value,
+        p = document.getElementById('hex-preco').value,
+        b = document.getElementById('hex-borda').value,
+        nc = document.getElementById('hex-nome-corte').value,
+        f = document.getElementById('hex-faixa').value,
+        fc = document.getElementById('hex-fundo-card').value,
+        fp = document.getElementById('fundoInput').value,
+        lp = document.getElementById('logoInput').value;
+    var bg = document.getElementById('live-preview-bg');
+    if (bg) bg.style.background = (fp && fp.trim()) ? 'url("'+fp+'") center/cover' : 'linear-gradient(135deg, #1e3a5f, #2d1b1f)';
+    var lt = document.getElementById('live-preview-titulo'); if (lt) lt.style.color = t;
+    var ll = document.getElementById('live-preview-logo');
+    if (ll) { if (lp && lp.trim()) { ll.src = lp; ll.style.display = 'block'; } else ll.style.display = 'none'; }
+    var grid = document.getElementById('live-preview-grid');
+    if (grid) {
+        var html = '', itens = ofertasAtuais.length > 0 ? ofertasAtuais : [{nome:"EXEMPLO",preco:"00,00"}];
+        for (var i = 0; i < Math.min(itens.length, 6); i++) {
+            html += '<div class="live-preview-card" style="border:3px solid '+b+';background:'+fc+'E6;">';
+            html += '<div class="live-preview-card-faixa" style="background:'+f+';"><div class="live-preview-card-nome" style="color:'+nc+';">'+itens[i].nome+'</div></div>';
+            html += '<div class="live-preview-preco-container"><div class="preco" style="color:'+p+';"><span class="preco-label">R$</span><span class="preco-valor">'+itens[i].preco+'</span></div></div></div>';
+        }
+        grid.innerHTML = html;
+    }
+}
+
+function atualizarPreviewFundo(url) {
+    var img = document.getElementById('preview-fundo-img'), txt = document.getElementById('preview-fundo-text');
+    if (url && url.trim()) { img.src = url; img.style.display = 'block'; txt.style.display = 'none'; }
+    else { img.style.display = 'none'; txt.style.display = 'block'; }
+    atualizarPreviewLive();
+}
+
+function atualizarPreviewLogo(url) {
+    var img = document.getElementById('preview-logo-img'), txt = document.getElementById('preview-logo-text');
+    if (url && url.trim()) { img.src = url; img.style.display = 'block'; txt.style.display = 'none'; }
+    else { img.style.display = 'none'; txt.style.display = 'block'; }
+    atualizarPreviewLive();
+}
+
+function testarFundoNoPreview() { atualizarPreviewFundo(document.getElementById('fundoInput').value); salvarMidiasLocalmente(); mostrarNotificacao('Atualizado!'); }
+function testarLogoNoPreview() { atualizarPreviewLogo(document.getElementById('logoInput').value); salvarMidiasLocalmente(); mostrarNotificacao('Atualizado!'); }
+
+function adicionarVideo(url) {
+    if (!url) url = document.getElementById('videoInput').value.trim();
+    if (!url) { 
+        alert("Informe a URL/caminho do vídeo!"); 
+        return; 
+    }
+    
+    if (url.startsWith('blob:')) {
+        alert('⚠️ URLs temporárias (blob) não podem ser salvas permanentemente!\n\nUse um caminho relativo como:\nassets/videos/seu-video.mp4');
+        return;
+    }
+    
+    videosPromocionais.push({
+        url: url,
+        nome: url.split('/').pop() || 'Vídeo',
+        temporario: false
+    });
+    
+    salvarVideosLocalmente();
+    renderizarVideoPreview();
+    document.getElementById('videoInput').value = '';
+    mostrarNotificacao('Vídeo adicionado com sucesso!');
+}
+
+function removerVideo(index) {
+    var idx = parseInt(index);
+    
+    if (isNaN(idx)) {
+        console.error("Índice inválido:", index);
+        return;
+    }
+    
+    if (!confirm('Remover este vídeo?')) return;
+    
+    if (idx < 0 || idx >= videosPromocionais.length) {
+        console.error("Índice fora do range:", idx, "Length:", videosPromocionais.length);
+        alert('Erro: Vídeo não encontrado na lista.');
+        return;
+    }
+
+    var video = videosPromocionais[idx];
+    if (video.url && video.url.startsWith('blob:')) {
+        URL.revokeObjectURL(video.url);
+    }
+
+    videosPromocionais.splice(idx, 1);
+    salvarVideosLocalmente();
+    configurarEventosVideoPreview();
+    renderizarVideoPreview();
+    
+    mostrarNotificacao('Vídeo removido com sucesso!');
+}
+
+function limparTodosVideos() {
+    if (videosPromocionais.length === 0) {
+        mostrarNotificacao('Não há vídeos para remover.');
+        return;
+    }
+    
+    if (!confirm('Tem certeza que deseja remover TODOS os ' + videosPromocionais.length + ' vídeos?')) return;
+    
+    videosPromocionais.forEach(function(v) {
+        if (v.url && v.url.startsWith('blob:')) {
+            URL.revokeObjectURL(v.url);
+        }
+    });
+    
+    videosPromocionais = [];
+    salvarVideosLocalmente();
+    configurarEventosVideoPreview();
+    renderizarVideoPreview();
+    mostrarNotificacao('Todos os vídeos foram removidos!');
+}
+
+function renderizarVideoPreview() {
+    var container = document.getElementById('video-preview-container');
+    if (!container) return;
+
+    if (!videosPromocionais || videosPromocionais.length === 0) {
+        container.innerHTML = '<div class="text-gray-400 italic text-center py-8">Nenhum vídeo cadastrado</div>';
+        container.className = 'video-preview-container grid-1';
+        return;
+    }
+
+    var gridClass = 'grid-' + Math.min(videosPromocionais.length, 4);
+    container.className = 'video-preview-container ' + gridClass;
+
+    var html = '';
+    for (var i = 0; i < videosPromocionais.length; i++) {
+        var video = videosPromocionais[i];
+        var videoNome = video.nome || video.url.split('/').pop() || 'Vídeo ' + (i + 1);
+        var isTemporario = video.temporario || video.url.startsWith('blob:');
+        
+        html += '<div class="video-preview-item animate-slide-up">';
+        html += '<span class="video-label">VÍDEO ' + (i + 1) + (isTemporario ? ' (TEMP)' : '') + '</span>';
+        html += '<button class="video-remove" data-index="' + i + '" title="Remover vídeo">✕</button>';
+        html += '<video src="' + video.url + '" muted autoplay loop playsinline onerror="this.parentElement.querySelector(\'.video-status\').textContent=\'ERRO\';this.parentElement.querySelector(\'.video-status\').classList.add(\'error\');"></video>';
+        html += '<div class="video-status' + (isTemporario ? ' error' : '') + '">' + (isTemporario ? '⚠️ TEMPORÁRIO' : '✓ OK') + '</div>';
+        html += '<div class="video-path">' + videoNome + '</div>';
+        html += '</div>';
+    }
+    container.innerHTML = html;
+    
+    configurarEventosVideoPreview();
+}
+
+function configurarEventosVideoPreview() {
+    var container = document.getElementById('video-preview-container');
+    if (!container) return;
+    
+    var novoContainer = container.cloneNode(true);
+    container.parentNode.replaceChild(novoContainer, container);
+    
+    novoContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('video-remove')) {
+            e.stopPropagation();
+            var index = e.target.getAttribute('data-index');
+            if (index !== null && index !== '') {
+                removerVideo(parseInt(index));
+            }
+        }
+    });
+}
+
+function abrirSelecaoArquivo() {
+    alert('⚠️ ATENÇÃO:\n\nArquivos locais (blob) NÃO são salvos permanentemente.\n\nPara salvar permanentemente:\n1. Copie o vídeo para: assets/videos/\n2. Use o caminho: assets/videos/nome-do-video.mp4\n3. Clique em "Adicionar"\n\nO vídeo será adicionado temporariamente para visualização.');
+    
+    var inp = document.createElement('input'); 
+    inp.type = 'file'; 
+    inp.accept = 'video/*';
+    inp.onchange = function(e) {
+        var f = e.target.files[0];
+        if (!f || !f.type.startsWith('video/')) {
+            alert('Selecione um arquivo de vídeo válido!');
+            return;
+        }
+        
+        var u = URL.createObjectURL(f);
+        
+        videosPromocionais.push({
+            url: u,
+            nome: f.name,
+            temporario: true,
+            pathOriginal: f.name
+        });
+        
+        renderizarVideoPreview();
+        mostrarNotificacao('Vídeo carregado (TEMPORÁRIO)! Copie o arquivo para assets/videos/');
+        
+        inp.value = '';
+    };
+    inp.click();
+}
+
+function exportarConfiguracoes() {
+    var cfg = {
+        cores: {
+            titulo: document.getElementById('hex-titulo').value,
+            preco: document.getElementById('hex-preco').value,
+            borda: document.getElementById('hex-borda').value,
+            nomeCorte: document.getElementById('hex-nome-corte').value,
+            faixa: document.getElementById('hex-faixa').value,
+            fundoCard: document.getElementById('hex-fundo-card').value
+        },
+        ofertas: ofertasAtuais,
+        videos: videosPromocionais.filter(function(v) { return !v.temporario; }),
+        midias: {
+            fundo: document.getElementById('fundoInput').value,
+            logo: document.getElementById('logoInput').value
+        },
+        data: new Date().toISOString()
+    };
+    var blob = new Blob([JSON.stringify(cfg,null,2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'config-'+new Date().toISOString().split('T')[0]+'.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarNotificacao('Exportado!');
+}
+
+function importarConfiguracoes(input) {
+    var file = input.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) { try {
+        var cfg = JSON.parse(e.target.result);
+        if (cfg.cores) Object.keys(cfg.cores).forEach(function(k){ atualizarCor(k, cfg.cores[k], false); });
+        if (cfg.ofertas) { ofertasAtuais = cfg.ofertas; salvarLocalmente(); renderizarListaAdm(); }
+        if (cfg.videos) { 
+            videosPromocionais = cfg.videos; 
+            videosPromocionais = videosPromocionais.map(function(v) {
+                if (typeof v === 'string') {
+                    return { url: v, nome: v.split('/').pop(), temporario: false };
+                }
+                return v;
+            });
+            salvarVideosLocalmente(); 
+            renderizarVideoPreview(); 
+        }
+        if (cfg.midias) {
+            if (cfg.midias.fundo) { document.getElementById('fundoInput').value = cfg.midias.fundo; atualizarPreviewFundo(cfg.midias.fundo); }
+            if (cfg.midias.logo) { document.getElementById('logoInput').value = cfg.midias.logo; atualizarPreviewLogo(cfg.midias.logo); }
+        }
+        atualizarPreviewLive(); mostrarNotificacao('Importado!');
+    } catch(err) { alert('Erro: '+err.message); } };
+    reader.readAsText(file); input.value = '';
+}
+
+function resetarCoresPadrao() {
+    if (!confirm('Resetar cores?')) return;
+    Object.keys(CORES_PADRAO).forEach(function(k){ atualizarCor(k, CORES_PADRAO[k], false); });
+    mostrarNotificacao('Cores resetadas!');
+}
+
+function mostrarNotificacao(msg) {
+    var d = document.createElement('div'); d.className = 'notification'; d.textContent = msg; document.body.appendChild(d);
+    setTimeout(function(){ d.classList.add('show'); }, 100);
+    setTimeout(function(){ d.classList.remove('show'); setTimeout(function(){ d.remove(); }, 300); }, 3000);
+}
+
+function baixarDados() {
+    if (ofertasAtuais.length === 0) ofertasAtuais = [
+        {nome:"Costela",preco:"19,99"},{nome:"Picanha",preco:"29,99"},{nome:"Filé Mignon",preco:"39,99"},
+        {nome:"Alcatra",preco:"24,99"},{nome:"Coxão Mole",preco:"18,99"},{nome:"Acém",preco:"22,99"}
+    ];
+    renderizarListaAdm(); atualizarPreviewLive();
+}
+
+function adicionarOferta() {
+    var n = document.getElementById('prodNome').value.trim(), p = document.getElementById('prodPreco').value.trim();
+    if (!n || !p) return alert("Preencha Nome e Preço!");
+    ofertasAtuais.push({nome:n, preco:p}); salvarLocalmente(); renderizarListaAdm(); atualizarPreviewLive();
+    document.getElementById('prodNome').value = ""; document.getElementById('prodPreco').value = "";
+    mostrarNotificacao('Adicionado!');
+}
+
+function excluir(i) { if (!confirm('Excluir?')) return; ofertasAtuais.splice(i,1); salvarLocalmente(); renderizarListaAdm(); atualizarPreviewLive(); mostrarNotificacao('Excluído!'); }
+
+function editarItem(i) {
+    var item = ofertasAtuais[i];
+    document.getElementById('prodNome').value = item.nome; document.getElementById('prodPreco').value = item.preco;
+    ofertasAtuais.splice(i,1); renderizarListaAdm();
+    var btn = document.getElementById('btn-salvar'); btn.innerText = "ATUALIZAR";
+    btn.onclick = function() {
+        var n = document.getElementById('prodNome').value.trim(), p = document.getElementById('prodPreco').value.trim();
+        if (!n || !p) return alert("Preencha todos!");
+        ofertasAtuais.splice(i,0,{nome:n,preco:p}); salvarLocalmente(); renderizarListaAdm(); atualizarPreviewLive();
+        document.getElementById('prodNome').value = ""; document.getElementById('prodPreco').value = "";
+        btn.innerText = "Salvar Localmente"; btn.onclick = adicionarOferta;
+    };
+}
+
+function renderizarListaAdm() {
+    var c = document.getElementById('lista-itens'); if (!c) return;
+    if (ofertasAtuais.length === 0) { c.innerHTML = '<div class="text-gray-400 italic">Nenhum corte.</div>'; return; }
+    c.innerHTML = ofertasAtuais.map(function(item,i){
+        return '<div class="bg-gray-800 p-4 rounded flex justify-between items-center"><span><strong>'+item.nome+'</strong> — R$ '+item.preco+'</span><div class="flex gap-2"><button type="button" onclick="editarItem('+i+')" class="bg-yellow-600 px-3 py-1 rounded text-sm">Editar</button><button type="button" onclick="excluir('+i+')" class="bg-red-600 px-3 py-1 rounded text-sm">Remover</button></div></div>';
+    }).join('');
+}
+
+function abrirSelecaoFundo() {
+    var inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange = function(e) { var f=e.target.files[0]; if(!f||!f.type.startsWith('image/'))return; var u=URL.createObjectURL(f); document.getElementById('fundoInput').value=u; atualizarPreviewFundo(u); salvarMidiasLocalmente(); mostrarNotificacao('Fundo carregado!'); };
+    inp.click();
+}
+
+function abrirSelecaoLogo() {
+    var inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange = function(e) { var f=e.target.files[0]; if(!f||!f.type.startsWith('image/'))return; var u=URL.createObjectURL(f); document.getElementById('logoInput').value=u; atualizarPreviewLogo(u); salvarMidiasLocalmente(); mostrarNotificacao('Logo carregado!'); };
+    inp.click();
+}
+
+async function iniciarGravacao() {
+    if (!MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) {
+        alert('Seu navegador não suporta gravação de vídeo. Use Chrome ou Edge.');
+        return false;
+    }
+    canvas = document.getElementById('recording-canvas');
+    ctx = canvas.getContext('2d');
+    var resolucao = document.getElementById('gravacaoResolucao').value.split('x');
+    canvas.width = parseInt(resolucao[0]);
+    canvas.height = parseInt(resolucao[1]);
+    stream = canvas.captureStream(30);
+    var mimeType = document.getElementById('gravacaoQualidade').value;
+    mediaRecorder = new MediaRecorder(stream, {
+        mimeType: mimeType,
+        videoBitsPerSecond: 8000000
+    });
+    chunksGrabados = [];
+    mediaRecorder.ondataavailable = function(e) {
+        if (e.data.size > 0) {
+            chunksGrabados.push(e.data);
+        }
+    };
+    mediaRecorder.onstop = function() {
+        var blob = new Blob(chunksGrabados, { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'ofertas-acougue-' + new Date().toISOString().split('T')[0] + '.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+        mostrarNotificacao('Vídeo salvo com sucesso!');
+    };
+    mediaRecorder.start();
+    estaGravando = true;
+    tempoGravacao = 0;
+    document.getElementById('recording-indicator').classList.add('show');
+    intervaloTimer = setInterval(function() {
+        tempoGravacao++;
+        var minutos = Math.floor(tempoGravacao / 60).toString().padStart(2, '0');
+        var segundos = (tempoGravacao % 60).toString().padStart(2, '0');
+        document.getElementById('recording-timer').textContent = minutos + ':' + segundos;
+    }, 1000);
+    intervaloGravacao = setInterval(capturarFrame, 1000 / 30);
+    return true;
+}
+
+function capturarFrame() {
+    if (!estaGravando || !canvas || !ctx) return;
+    var monitor = document.getElementById('monitor');
+    if (!monitor) return;
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('GRAVANDO OFERTAS...', canvas.width / 2, canvas.height / 2);
+}
+
+function pararGravacao() {
+    if (!estaGravando) return;
+    estaGravando = false;
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+    }
+    if (intervaloGravacao) {
+        clearInterval(intervaloGravacao);
+        intervaloGravacao = null;
+    }
+    if (intervaloTimer) {
+        clearInterval(intervaloTimer);
+        intervaloTimer = null;
+    }
+    if (stream) {
+        stream.getTracks().forEach(function(track) { track.stop(); });
+        stream = null;
+    }
+    document.getElementById('recording-indicator').classList.remove('show');
+    mostrarNotificacao('Gravação parada!');
+}
+
+function iniciarMonitor(comGravacao) {
+    if (ofertasAtuais.length === 0) return alert("Adicione cortes primeiro!");
+    if (comGravacao) {
+        iniciarGravacao().then(function(sucesso) {
+            if (sucesso) {
+                iniciarMonitorComGravacao();
+            }
+        });
+    } else {
+        iniciarMonitorNormal();
+    }
+}
+
+function iniciarMonitorNormal() {
+    carregarImagensMonitor();
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('monitor').style.display = 'block';
+    document.getElementById('monitor-data').innerText = new Date().toLocaleDateString('pt-BR');
+    document.getElementById('mon-titulo-tipo').innerText = document.getElementById('filtroTipo').value.toUpperCase();
+    aplicarCoresNoMonitor();
+    indiceCardsAtual = 0;
+    indiceVideoAtual = 0;
+    ciclosCompletos = 0;
+    mostrarCards();
+    mostrarNotificacao('Monitor iniciado! ESC para sair.');
+}
+
+function iniciarMonitorComGravacao() {
+    carregarImagensMonitor();
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('monitor').style.display = 'block';
+    document.getElementById('monitor-data').innerText = new Date().toLocaleDateString('pt-BR');
+    document.getElementById('mon-titulo-tipo').innerText = document.getElementById('filtroTipo').value.toUpperCase();
+    aplicarCoresNoMonitor();
+    indiceCardsAtual = 0;
+    indiceVideoAtual = 0;
+    ciclosCompletos = 0;
+    var duracao = parseInt(document.getElementById('gravacaoDuracao').value) || 15;
+    TEMPO_EXIBICAO_CARDS = duracao * 1000;
+    mostrarCards();
+    mostrarNotificacao('🎥 Gravando! Mínimo 3 ciclos completos. Clique em PARAR quando terminar.');
+}
+
+function carregarImagensMonitor() {
+    var fp = document.getElementById('fundoInput').value, lp = document.getElementById('logoInput').value;
+    var s = document.getElementById('dynamic-fundo-style'); if (s) s.remove();
+    s = document.createElement('style'); s.id = 'dynamic-fundo-style';
+    s.textContent = '#monitor::before { background: '+(fp&&fp.trim()?'url("'+fp+'") center/cover no-repeat':'linear-gradient(135deg, #1e3a5f, #2d1b1f)')+'; opacity: 0.9; }';
+    document.head.appendChild(s);
+    var lg = document.getElementById('monitor-logo');
+    if (lg) { if (lp&&lp.trim()) { lg.src = lp; lg.style.display = 'block'; } else lg.style.display = 'none'; }
+}
+
+function mostrarCards() {
+    var g = document.getElementById('mon-grid');
+    if (!g) return;
+    var v = document.getElementById('monitor-video');
+    v.pause();
+    v.style.display = 'none';
+    v.classList.remove('show');
+    g.innerHTML = "";
+    g.style.display = 'grid';
+    
+    var ini = indiceCardsAtual * CARDS_POR_TELA;
+    var fim = Math.min(ini + CARDS_POR_TELA, ofertasAtuais.length);
+    
+    if (ini >= ofertasAtuais.length) {
+        indiceCardsAtual = 0;
+        ini = 0;
+        fim = Math.min(CARDS_POR_TELA, ofertasAtuais.length);
+        ciclosCompletos++;
+    }
+    
+    var b = document.getElementById('hex-borda').value, 
+        p = document.getElementById('hex-preco').value,
+        nc = document.getElementById('hex-nome-corte').value, 
+        f = document.getElementById('hex-faixa').value,
+        fc = document.getElementById('hex-fundo-card').value;
+    
+    for (var i = ini; i < fim; i++) {
+        var item = ofertasAtuais[i], card = document.createElement('div');
+        card.className = 'card transition-colors';
+        card.innerHTML = '<div class="card-faixa" style="background:'+f+';"><div class="card-nome" style="color:'+nc+';">'+item.nome+'</div></div><div class="card-preco-container"><div class="preco" style="color:'+p+';"><span class="preco-label">R$</span><span class="preco-valor">'+item.preco+'</span></div></div>';
+        card.style.borderColor = b;
+        card.style.backgroundColor = fc + 'E6';
+        g.appendChild(card);
+    }
+    
+    indiceCardsAtual++;
+    
+    setTimeout(function() {
+        if (videosPromocionais.length > 0) {
+            mostrarProximoVideo();
+        } else {
+            mostrarCards();
+        }
+    }, TEMPO_EXIBICAO_CARDS);
+}
+
+function mostrarProximoVideo() {
+    if (videosPromocionais.length === 0) {
+        mostrarCards();
+        return;
+    }
+    
+    if (indiceVideoAtual >= videosPromocionais.length) {
+        indiceVideoAtual = 0;
+    }
+    
+    var v = document.getElementById('monitor-video');
+    var g = document.getElementById('mon-grid');
+    if (g) g.style.display = 'none';
+    
+    var videoSrc = videosPromocionais[indiceVideoAtual];
+    if (typeof videoSrc === 'object' && videoSrc.url) {
+        videoSrc = videoSrc.url;
+    }
+    
+    v.src = videoSrc;
+    v.style.display = 'block';
+    setTimeout(function() {
+        v.classList.add('show');
+    }, 100);
+    
+    v.onloadeddata = function() {
+        v.play().catch(function(e) { 
+            console.log("Erro:", e); 
+            indiceVideoAtual++;
+            mostrarProximoVideo();
+        });
+    };
+    
+    v.onended = function() {
+        v.classList.remove('show');
+        setTimeout(function() {
+            v.style.display = 'none';
+            indiceVideoAtual++;
+            mostrarCards();
+        }, 1000);
+    };
+    
+    v.onerror = function() {
+        console.error("Erro vídeo:", videoSrc);
+        v.style.display = 'none';
+        indiceVideoAtual++;
+        
+        if (indiceVideoAtual < videosPromocionais.length) {
+            mostrarProximoVideo();
+        } else {
+            mostrarCards();
+        }
+    };
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && document.getElementById('monitor').style.display === 'block') {
+        if (estaGravando) {
+            pararGravacao();
+        }
+        var v = document.getElementById('monitor-video');
+        v.pause();
+        document.getElementById('monitor').style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'block';
+        mostrarNotificacao('Voltando...');
+    }
+});
+</script>
+</body>
+</html>
